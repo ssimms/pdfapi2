@@ -585,6 +585,7 @@ sub readval {
         while ($str !~ m/^>>/) {
             $str =~ s/^$ws_char+//;               # Ignore initial white space
             $str =~ s/^\%[^\015\012]*$ws_char+//; # Ignore comments
+            last if $str =~ m/^>>/;
 
             if ($str =~ s|^/($reg_char+)||) {
                 my $key = PDF::API2::Basic::PDF::Name::name_to_string($1, $self);
@@ -775,6 +776,7 @@ sub readval {
         while ($str !~ m/^\]/) {
             $str =~ s/^$ws_char+//;               # Ignore initial white space
             $str =~ s/^\%[^\015\012]*$ws_char+//; # Ignore comments
+            last if $str =~ m/^\]/;
 
             ($value, $str) = $self->readval($str, %opts);
             $result->add_elements($value);

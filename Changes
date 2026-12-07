@@ -1,5 +1,9 @@
 {{$NEXT}}
 
+    - Handle PDFs with dictionaries or arrays that are empty except for
+      whitespace or comments.
+
+
 2.049     2026-11-20
 
     - Prevent an infinite loop in PDFs with multiple cross-reference streams
