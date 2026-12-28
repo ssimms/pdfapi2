@@ -1,4 +1,4 @@
-use Test::More tests => 26;
+use Test::More tests => 32;
 
 use warnings;
 use strict;
@@ -21,7 +21,7 @@ is($width, '50.016', 'Advance Width Check');
 $text->charspace(2);
 is($text->charspace(), 2, 'Charspace is set');
 $width = $text->advancewidth('Test Text');
-is($width, '66.016', 'Advance width check with charspace added');
+is($width, '68.016', 'Advance width check with charspace added');
 
 $width = $text->advancewidth('Test Text', charspace => 0);
 is($width, '50.016', 'Advance width check with charspace overridden to 0');
@@ -29,10 +29,27 @@ is($width, '50.016', 'Advance width check with charspace overridden to 0');
 $text->wordspace(4);
 is($text->wordspace(), 4, 'Wordspace is set');
 $width = $text->advancewidth('Test Text');
-is($width, '70.016', 'Advance width check with wordspace added');
+is($width, '72.016', 'Advance width check with wordspace added');
 
 $width = $text->advancewidth('Test Text', wordspace => 0);
-is($width, '66.016', 'Advance width check with wordspace overridden to 0');
+is($width, '68.016', 'Advance width check with wordspace overridden to 0');
+
+# Courier at 10 points advances six points per glyph before spacing.
+{
+    my $run = $page->text();
+    $run->font($pdf->font('Courier'), 10);
+    $run->position(100, 700);
+    $run->character_spacing(2);
+    is($run->text_width(''), 0, 'Empty text adds no character spacing');
+    is($run->text_width('AB'), 16, 'Two glyphs include two spacing advances');
+    is($run->text('A'), 8, 'A single glyph includes its spacing advance');
+    $run->text('B');
+    is_deeply([$run->position()], [116, 700], 'Separate text runs advance as one run');
+    $run->character_spacing(-2);
+    $run->hscale(50);
+    is($run->text('C'), 2, 'Negative spacing is applied before horizontal scaling');
+    is_deeply([$run->position()], [118, 700], 'Cursor reflects the spacing active for each run');
+}
 
 # Check for death if text() is called without font()
 $text = $page->text();

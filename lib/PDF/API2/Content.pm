@@ -2419,8 +2419,8 @@ sub textlabel {
 
     my $width = $content->text_width($line, %overrides);
 
-Returns the width of a line of text based on the current text state attributes.
-These can optionally be overridden:
+Returns the distance the text cursor advances, including character spacing after
+the final glyph. The current text state attributes can optionally be overridden:
 
     my $width = $content->text_width($line,
         font => $font,
@@ -2461,9 +2461,9 @@ sub text_width {
     my $space_count = $text =~ y/\x20/\x20/;
     $width += $opts{'wordspace'} * $space_count;
 
-    # Width of space between characters
+    # PDF applies character spacing after every glyph, including the last.
     my $char_count = length($text);
-    $width += $opts{'charspace'} * ($char_count - 1);
+    $width += $opts{'charspace'} * $char_count;
 
     # Horizontal scale multiplier
     $width *= $opts{'hscale'} / 100;
